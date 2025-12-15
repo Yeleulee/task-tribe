@@ -20,7 +20,7 @@ interface AuthContextType {
   user: UserProfile | null; // Added user profile
   loading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  signup: (email: string, password: string) => Promise<User>;
+  signup: (email: string, password: string, displayName?: string) => Promise<User>;
   loginWithGoogle: () => Promise<User>;
   logout: () => Promise<boolean>;
   error: string | null;
@@ -109,11 +109,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Signup function
-  const signup = async (email: string, password: string): Promise<User> => {
+  const signup = async (email: string, password: string, displayName?: string): Promise<User> => {
     try {
       setError(null);
       console.log("Attempting to sign up with email");
-      const user = await registerUser(email, password);
+      const user = await registerUser(email, password, displayName);
       console.log("Signup successful with email");
       return user;
     } catch (err) {

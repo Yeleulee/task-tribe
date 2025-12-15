@@ -173,7 +173,7 @@ export const getFirebaseInitializationError = () => {
 export { app, auth, db, analytics, googleProvider };
 
 // Authentication helper functions
-export const registerUser = async (email: string, password: string) => {
+export const registerUser = async (email: string, password: string, displayName?: string) => {
   if (!isFirebaseInitialized()) {
     console.error("Firebase is not initialized properly - Cannot register user");
     throw new Error("Firebase is not initialized properly");
@@ -182,6 +182,15 @@ export const registerUser = async (email: string, password: string) => {
   try {
     console.log(`Attempting to register user with email: ${email.substring(0, 3)}...`);
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    
+    // Update profile with display name if provided
+    if (displayName && userCredential.user) {
+      await userCredential.user.updateProfile({
+        displayName: displayName
+      });
+      console.log("User display name updated:", displayName);
+    }
+    
     console.log("User registered successfully:", userCredential.user.uid);
     return userCredential.user;
   } catch (error) {

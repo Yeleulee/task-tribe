@@ -5,6 +5,7 @@ import { CheckSquare } from 'lucide-react';
 import { isFirebaseInitialized, getFirebaseInitializationError } from '../config/firebase';
 
 const SignupPage: React.FC = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -62,6 +63,11 @@ const SignupPage: React.FC = () => {
     e.preventDefault();
     setError(null);
     
+    if (!name.trim()) {
+      setError('Full name is required');
+      return;
+    }
+    
     if (!validatePassword()) {
       return;
     }
@@ -69,7 +75,7 @@ const SignupPage: React.FC = () => {
     setLoading(true);
 
     try {
-      await signup(email, password);
+      await signup(email, password, name);
       console.log("Email signup successful, navigating to dashboard");
       setRedirectInProgress(true);
       navigate('/dashboard');
@@ -197,6 +203,21 @@ const SignupPage: React.FC = () => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
+            <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-1">
+              Full Name
+            </label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="w-full px-4 py-3 rounded-lg bg-[#1a1a1a] border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-[#e5fb26] focus:border-transparent"
+              placeholder="Enter your full name"
+            />
+          </div>
+
+          <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">
               Email
             </label>
@@ -276,4 +297,4 @@ const SignupPage: React.FC = () => {
   );
 };
 
-export default SignupPage; 
+export default SignupPage;
